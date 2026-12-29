@@ -468,6 +468,38 @@ def silver_ioc():
         "ingestion_timestamp",
     )
 
+# ---------------------------------------------------------------------------
+# SCD Type 2 – IOC history
+# ---------------------------------------------------------------------------
+
+IOC_HISTORY = f"{CATALOG}.{SILVER_SCHEMA}.silver_ioc_history"
+
+dp.create_streaming_table(
+    name=IOC_HISTORY,
+    comment="Historical IOC records maintained using SCD Type 2."
+)
+
+dp.create_auto_cdc_from_snapshot_flow(
+    target = IOC_HISTORY,
+    source = SILVER_IOC,
+    keys = ["ioc_value", "ioc_type", "source_name"],
+    stored_as_scd_type=2,
+    track_history_column_list = [
+        "threat_type",
+        "confidence",
+        "confidence_label",
+        "first_seen",
+        "last_seen",
+        "port",
+        "status",
+        "hostname",
+        "as_number",
+        "as_name",
+        "country",
+        "malware",
+        "source_url"
+    ]
+)
 
 # ---------------------------------------------------------------------------
 # 5. Validation – Silver vs Bronze reconciliation
